@@ -759,8 +759,8 @@ async function init() {
   let compareTimer = 0;
   function useExpressions(on: boolean) {
     expressions.checked = on;
-    el("expressive").setAttribute("aria-pressed", String(on));
-    el("basic").setAttribute("aria-pressed", String(!on));
+    el("captured").setAttribute("aria-pressed", String(on));
+    el("original").setAttribute("aria-pressed", String(!on));
     world.expressions(on);
     anatomy.update();
     preload();
@@ -771,8 +771,8 @@ async function init() {
     }
   }
   expressions.onchange = () => useExpressions(expressions.checked);
-  el("basic").onclick = () => useExpressions(false);
-  el("expressive").onclick = () => useExpressions(true);
+  el("original").onclick = () => useExpressions(false);
+  el("captured").onclick = () => useExpressions(true);
   const rates = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 0];
   function setSpeed(i: number) {
     rate = rates[i];
@@ -828,7 +828,7 @@ async function init() {
     ["Isolate face", () => isolateFace(ms)],
     ["Head and shoulders", () => showRecoil("bust")],
     ["Guided demo", () => el("demo").click(), "compact"],
-    ["Injury guide", () => el("examToggle").click(), "compact"],
+    ["Ringside exam", () => el("examToggle").click(), "compact"],
     ["Hide controls", () => clean(true)],
     ["Stabilize head", () => el("stable").click(), "compact"],
     ["Replay punch", () => el("again").click(), "phone"],

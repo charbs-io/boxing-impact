@@ -11,7 +11,7 @@ export function predictions(resources: Resources) {
     blood: boolean;
     water: boolean;
     later: boolean;
-    expressive: boolean;
+    captured: boolean;
     launch?: Launch;
   };
   let current: Entry | undefined,
@@ -44,7 +44,7 @@ export function predictions(resources: Resources) {
     wake();
     if (!worker) return;
     current = entry;
-    const { base, track, blood, water, later, expressive } = entry;
+    const { base, track, blood, water, later, captured } = entry;
     try {
       worker.postMessage({
         job: ++job,
@@ -53,7 +53,7 @@ export function predictions(resources: Resources) {
         blood,
         water,
         later,
-        expressive,
+        captured,
       });
     } catch {
       fail();
@@ -65,7 +65,7 @@ export function predictions(resources: Resources) {
     blood: boolean,
     water: boolean,
     later: boolean,
-    expressive: boolean,
+    captured: boolean,
   ) {
     if (current?.track !== track || current.base !== base) return;
     const prediction = current;
@@ -74,7 +74,7 @@ export function predictions(resources: Resources) {
       prediction.blood === blood &&
       prediction.water === water &&
       prediction.later === later &&
-      prediction.expressive === expressive
+      prediction.captured === captured
     )
       return prediction.launch;
   }

@@ -63,7 +63,8 @@ assert.equal(scales.at(-1), flurryScale);
 resolution.playback(false, true);
 assert(!resolution.rapid);
 assert.equal(scales.at(-1), scales[0]);
-const { vol, face, act, geo, sculpt, surface, moving, fixed, rig, locks, torsoData } = character();
+const { vol, face, expressions, act, geo, sculpt, surface, moving, fixed, rig, locks, torsoData } =
+  character();
 const v = () => new Vector3();
 const near = (a, b, tolerance = 0.0001, reason = "values differ") =>
   assert(Math.abs(a - b) <= tolerance, reason + " (" + a + " and " + b + ")");
@@ -127,8 +128,8 @@ const initial = fresh();
 const hook = track(2, 0),
   jab = track(0, 0),
   over = track(3, 3, -1);
-function pose(tr, t, base = initial, on = true, later = false, expressive = true) {
-  const f = act(tr.sample(t), tr, t, expressive);
+function pose(tr, t, base = initial, on = true, later = false, captured = true) {
+  const f = act(tr.sample(t), tr, t, captured);
   hurt.pose(f, tr, t, base, on, later);
   sculpt.pose(f, neckFrame(f), on ? hurt.apply : undefined);
   return f;
@@ -206,12 +207,12 @@ const partial = performanceField(hook, 53.375);
 assert(partial.every(Number.isFinite) && partial.some((n, k) => n !== wince[k]));
 for (const ms of [start, 88, end]) {
   const f = pose(hook, ms, initial, false);
-  const expressive = sculpt.p.slice();
+  const captured = sculpt.p.slice();
   const original = pose(hook, ms, initial, false, false, false);
   assert.strictEqual(f.disp, original.disp);
   assert.equal(f.jaw, original.jaw);
-  if (ms === 88) assert(expressive.some((n, k) => Math.abs(n - sculpt.p[k]) > 3));
-  else assert.deepEqual(expressive, sculpt.p);
+  if (ms === 88) assert(captured.some((n, k) => Math.abs(n - sculpt.p[k]) > 3));
+  else assert.deepEqual(captured, sculpt.p);
 }
 assert.deepEqual(partial, performanceField(hook, 53.375));
 console.log(
@@ -1013,10 +1014,12 @@ launch(over, { ...standby });
 assert.deepEqual(spray.runoff(start), beforeTrigger);
 console.log("Passed live sweat, continuity at trigger and repeatable replay");
 
-const precompute = planner(structuredClone({ face, volume: vol, torso: torsoData, locks }));
+const precompute = planner(
+  structuredClone({ face, volume: vol, torso: torsoData, locks, expressions }),
+);
 pose(hook, start);
 const cached = emitters(surface, vol, locks);
-for (const [tr, base, blood, water, later = false, expressive = true] of [
+for (const [tr, base, blood, water, later = false, captured = true] of [
   [overlap(over, hook, 134), round, true, true],
   [hook, again, true, true, false, false],
   [hook, again, true, true],
@@ -1030,7 +1033,7 @@ for (const [tr, base, blood, water, later = false, expressive = true] of [
     blood,
     water,
     later,
-    expressive,
+    captured,
   });
   const prediction = structuredClone(precompute(entry));
   cached.prepare(
@@ -1041,17 +1044,17 @@ for (const [tr, base, blood, water, later = false, expressive = true] of [
     () => assert.fail("discarded fluid forecast"),
     prediction,
     later,
-    expressive,
+    captured,
   );
   spray.prepare(
     tr,
     base,
     blood,
     water,
-    (t) => pose(tr, t, base, blood, later, expressive),
+    (t) => pose(tr, t, base, blood, later, captured),
     undefined,
     later,
-    expressive,
+    captured,
   );
   const expected = spray.capture();
   const actual = cached.capture();

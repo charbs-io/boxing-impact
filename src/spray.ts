@@ -229,7 +229,7 @@ export function emitters(surface: Surface, vol: Volume, locks: Lock[]) {
     sample: (time: number) => void,
     launchData?: Launch,
     later = false,
-    expressive = true,
+    captured = true,
   ) {
     if (
       state.active === track &&
@@ -237,11 +237,11 @@ export function emitters(surface: Surface, vol: Volume, locks: Lock[]) {
       state.showBlood === blood &&
       state.showWater === water &&
       delayed === later &&
-      withExpressions === expressive
+      withExpressions === captured
     )
       return;
     delayed = later;
-    withExpressions = expressive;
+    withExpressions = captured;
     state.active = track;
     baseline = base;
     state.showBlood = blood;

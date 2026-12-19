@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Boxing Impact</title>
+    <title>Impact — Ringside</title>
     <meta name="theme-color" content="#131417" />
     <link rel="icon" href="data:," />
   </head>
@@ -18,9 +18,9 @@
         <h1>
           <svg viewBox="0 0 34 26" aria-hidden="true">
             <path d="M0 26 11 0h6L6 26zm9 0L20 0h6L15 26zm9 0L29 0h5L24 26z" /></svg
-          >BOXING
+          >IMPACT
         </h1>
-        <span class="subtitle">Impact</span>
+        <span class="subtitle">Ringside</span>
         <span id="demoTime" aria-hidden="true"></span>
         <button
           id="fresh"
@@ -46,8 +46,8 @@
           </button>
           <button
             id="examToggle"
-            title="Injury guide: name the injuries (D)"
-            aria-label="Injury guide"
+            title="Ringside exam: name the injuries (D)"
+            aria-label="Ringside exam"
             aria-pressed="false"
           >
             <i data-icon="pulse"></i><span>Exam</span>
@@ -230,9 +230,9 @@
           <circle id="selectedPoint" r="4.5" />
         </svg>
       </div>
-      <section id="exam" hidden aria-label="Injury guide">
+      <section id="exam" hidden aria-label="Ringside exam">
         <div class="layer-heading">
-          <div class="label">Injury guide</div>
+          <div class="label">Ringside exam</div>
           <button class="plain" id="closeExam" aria-label="Close exam" title="Close exam"></button>
         </div>
         <p id="examSummary"></p>
@@ -386,8 +386,8 @@
         aria-label="Compare facial expressions"
         title="Switch expressions (E)"
       >
-        <button id="basic" aria-pressed="false">Basic</button>
-        <button id="expressive" aria-pressed="true">Expressive</button>
+        <button id="original" aria-pressed="false">Original</button>
+        <button id="captured" aria-pressed="true">Captured</button>
       </div>
       <section class="deck" aria-label="Playback">
         <div class="progress">
@@ -525,12 +525,14 @@
       </section>
       <dialog id="panel" aria-labelledby="settingsTitle">
         <form method="dialog">
-          <h2 id="settingsTitle">Settings</h2>
+          <h2 id="settingsTitle">Ringside</h2>
           <button class="circle" aria-label="Close"><i data-icon="close"></i></button>
         </form>
         <div class="switches">
           <label><input type="checkbox" id="guardSetting" checked />Upper mouthguard</label>
-          <label><input type="checkbox" id="expressions" checked />Extra facial expressions</label>
+          <label
+            ><input type="checkbox" id="expressions" checked />Captured facial expressions</label
+          >
           <label><input type="checkbox" id="damage" checked />Bruising, swelling and blood</label>
           <label><input type="checkbox" id="later" />Preview later bruising and swelling</label>
           <label><input type="checkbox" id="spray" checked />Sweat and saliva</label>
@@ -571,7 +573,7 @@
           <dt>W</dt>
           <dd>Hair &amp; sweat close-up</dd>
           <dt>E</dt>
-          <dd>Toggle extra facial expressions</dd>
+          <dd>Switch between captured and original expressions</dd>
           <dt>G / T</dt>
           <dd>Glove / stabilize the head</dd>
           <dt>1 – 5 / S</dt>
@@ -585,10 +587,45 @@
           <dt>N</dt>
           <dd>Fresh face</dd>
           <dt>D / O</dt>
-          <dd>Injury guide / guided demo</dd>
+          <dd>Ringside exam / guided demo</dd>
         </dl>
         <details id="references">
           <summary>Anatomy and credits</summary>
+          <p>
+            <strong>Captured expressions are for noncommercial use only.</strong>
+            Fourteen expressions and a blink from
+            <a
+              href="https://github.com/facebookresearch/multiface"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Multiface</a
+            >
+            (Wuu et al., 2022), © Meta Platforms, Inc. and affiliates, were adapted to the boxer and
+            retimed under
+            <a
+              href="https://creativecommons.org/licenses/by-nc/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CC BY-NC 4.0</a
+            >. The offline file includes this data even when captured expressions are off.
+          </p>
+          <p>
+            Skin textures adapted from
+            <a
+              href="https://sketchfab.com/3d-models/head-lee-perry-smith-4d07eb2030db4406bc7eee971d1d3a97"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Infinite, 3D Head Scan</a
+            >
+            by Lee Perry-Smith, Infinite-Realities. The maps were cropped, converted and remapped
+            under
+            <a
+              href="https://creativecommons.org/licenses/by/3.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CC BY 3.0</a
+            >. Uses Separable SSS. Copyright (C) 2011 by Jorge Jimenez and Diego Gutierrez.
+          </p>
           <p>
             Choose a layer, then select an exposed structure. Left and right refer to the boxer. The
             motion map shows displacement relative to the skull in model millimetres.

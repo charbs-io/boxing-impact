@@ -61,7 +61,16 @@ try {
   assert(initial.length > 36000, "Portrait did not render");
   assert(await loc("#expressions").isChecked());
   const credits = await loc("#credits").textContent();
+  assert.equal(await pressed("#captured"), "true");
+  assert.match(await loc("#references").textContent(), /noncommercial use only/i);
   for (const term of [
+    "Multiface",
+    "Meta Platforms",
+    "CC BY-NC 4.0",
+    "Attribution-NonCommercial 4.0 International",
+    "Lee Perry-Smith",
+    "CC BY 3.0",
+    "Uses Separable SSS. Copyright (C) 2011 by Jorge Jimenez and Diego Gutierrez.",
     "BodyParts3D",
     "MARGO",
     "CC BY 4.0",
@@ -415,34 +424,31 @@ try {
   assert.equal(await ms(), 88);
   assert.equal(await text("#glove span"), "Hidden");
   assert(await loc("#compare").isVisible());
-  await click("#basic");
+  await click("#original");
   assert(!(await loc("#expressions").isChecked()));
   await page.setViewportSize(view);
   await page.goto(url + "#reaction");
-  await loc('#expressive[aria-pressed="true"]').waitFor();
+  await loc('#captured[aria-pressed="true"]').waitFor();
   await loaded();
   assert.equal(await ms(), 88);
 
   const faceFrame = () => frame(450);
-  const expressive = await faceFrame();
+  const captured = await faceFrame();
   const hits = await text("#hits");
   await key("e");
-  assert.equal(await pressed("#basic"), "true");
-  assert(
-    !expressive.equals(await faceFrame()),
-    "comparison left the rendered expression unchanged",
-  );
-  await click("#expressive");
+  assert.equal(await pressed("#original"), "true");
+  assert(!captured.equals(await faceFrame()), "comparison left the rendered expression unchanged");
+  await click("#captured");
   assert.equal(await ms(), 88);
   assert.equal(await text("#hits"), hits);
-  assert(expressive.equals(await faceFrame()), "switching expressions changed the take");
+  assert(captured.equals(await faceFrame()), "switching expressions changed the take");
   await seek(-80);
   const stance = await faceFrame();
   await key("e");
-  assert(stance.equals(await faceFrame()), "extra movements changed the resting boxer");
+  assert(stance.equals(await faceFrame()), "captured movements changed the resting boxer");
   await key("e");
   await seek(88);
-  assert(expressive.equals(await faceFrame()), "scrubbing changed the expression");
+  assert(captured.equals(await faceFrame()), "scrubbing changed the expression");
   console.log("Passed facial response, same-frame comparison and rest identity.");
   await page.goto(url + "#deformation");
   await loaded();

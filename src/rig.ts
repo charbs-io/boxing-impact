@@ -4,6 +4,7 @@ import { smooth, skullMatrix, shoulderMatrix } from "../physics/motion.ts";
 import type { Face, Volume } from "../physics/model.ts";
 import type { Snapshot } from "../physics/solver.ts";
 import type { shoulders } from "./body.ts";
+import { coordinates } from "./atlas.ts";
 import type { Track } from "./track.ts";
 import { expressionRig } from "./expressions.ts";
 import { skinSlide } from "./slide.ts";
@@ -12,7 +13,7 @@ import { Surface } from "./surface.ts";
 export function characterSurface(face: Face, vol: Volume, torso: ReturnType<typeof shoulders>) {
   const sculpt = envelope(face, vol, torso);
   const { geo } = sculpt;
-
+  geo.setAttribute("uv", sculpt.attr(coordinates(face), 2));
   torso.join(geo);
   geo.getAttribute("position").array.set(geo.getAttribute("neutral").array);
   geo.computeVertexNormals();
@@ -41,18 +42,19 @@ export function guardExpression(raw: Snapshot) {
   };
 }
 
-function eyelid(value: number) {
-  return value ** 2.15;
-}
-export function performer(face: Face) {
-  const rig = expressionRig(face);
+export function performer(face: Face, data: ArrayBuffer) {
+  const rig = expressionRig(face, data);
   const skin = skinSlide(face);
   return (raw: Snapshot, track: Track, ms: number, enabled = true) => {
     const slide = skin(track, ms);
     if (!enabled) return { ...guardExpression(raw), slide };
     return {
       slide,
-      ...guardExpression({ ...raw, blinkL: eyelid(raw.blinkL), blinkR: eyelid(raw.blinkR) }),
+      ...guardExpression({
+        ...raw,
+        blinkL: rig.lid(raw.blinkL, -1, ms),
+        blinkR: rig.lid(raw.blinkR, 1, ms),
+      }),
       movement: rig.movement(track, ms, raw.effortSide),
     };
   };

@@ -9,6 +9,7 @@ import { groom } from "./groom.ts";
 import * as T from "three";
 import { shoulders } from "./body.ts";
 import { unpack } from "../physics/model.ts";
+import expressionsURL from "./assets/expressions.bin.gz?url&inline";
 import bodyURL from "./assets/shoulders.bin.gz?url&inline";
 import locksURL from "./assets/locks.bin.gz?url&inline";
 import { readGuides } from "./guides.ts";
@@ -60,11 +61,12 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
   orbit.addEventListener("start", () => {
     preset = "free";
   });
-  const [lights, torsoData, guides, parts] = await Promise.all([
+  const [lights, torsoData, guides, parts, expressions] = await Promise.all([
     materials(),
     unpack(bodyURL),
     unpack(locksURL).then(readGuides),
     loadAnatomy(),
+    unpack(expressionsURL),
   ]);
   const { make: studio, shared } = lights;
   const material = studio("SKIN", 0xc2c1be);
@@ -73,8 +75,8 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
   let example = { pattern: 0, side: 1, amount: 0 };
   const cut = shared.cutaway.value;
   const { sculpt, surface } = characterSurface(face, vol, shoulders(torsoData));
-  const act = performer(face);
-  let expressive = true;
+  const act = performer(face, expressions);
+  let captured = true;
   const head = new T.Group();
   const skin = new T.Mesh(sculpt.geo, material);
   const boundary = sectionBoundary(sculpt.geo, lights);
@@ -107,7 +109,13 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
   }
   let previousTrack: Track | undefined, previousHistory: History | undefined;
   const fluid = liquids(surface, vol, hair.locks, lights);
-  const forecast = predictions({ face, volume: vol, torso: torsoData, locks: hair.locks.locks });
+  const forecast = predictions({
+    face,
+    volume: vol,
+    torso: torsoData,
+    locks: hair.locks.locks,
+    expressions,
+  });
   head.add(hair.group, fluid.mesh);
   const margins = [-1, 1].map((side) => lidEdges(surface, side));
   const eyes = [-1, 1].map((side, i) => {
@@ -211,7 +219,7 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
     }
 
     function deform(raw: Snapshot, t: number, locked: boolean) {
-      const f = act(raw, track, t, expressive);
+      const f = act(raw, track, t, captured);
       injuries.pose(f, track, t, base, showDamage, delayed);
       const body = neckFrame(f, locked);
       sculpt.pose(
@@ -229,9 +237,9 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
         showDamage,
         showWater,
         (t) => deform(track.at(t), t, false),
-        forecast.take(track, base, showDamage, showWater, delayed, expressive),
+        forecast.take(track, base, showDamage, showWater, delayed, captured),
         delayed,
-        expressive,
+        captured,
       );
     const f = deform(frame, ms, stabilized);
     if (look !== 2 && (!cut.x || cut.y)) strain.update();
@@ -696,11 +704,11 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
     rig: hair.locks.rig,
     warm: forecast.wake,
     expressions: (enabled: boolean) => {
-      expressive = enabled;
+      captured = enabled;
       refresh();
     },
     get wetState() {
-      return [look, showDamage, showWater, delayed, expressive].join("/");
+      return [look, showDamage, showWater, delayed, captured].join("/");
     },
     anticipate(track: Track, base: History) {
       if (look !== 2 && (showDamage || showWater))
@@ -710,7 +718,7 @@ export async function scene(canvas: HTMLCanvasElement, face: Face, vol: Volume, 
           blood: showDamage,
           water: showWater,
           later: delayed,
-          expressive,
+          captured,
         });
     },
     nextHit,

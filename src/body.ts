@@ -39,6 +39,7 @@ export function shoulders(array: ArrayBuffer) {
     for (let i = 0; i < pins; i++) seam.set(q.slice(rim[i] * 3, rim[i] * 3 + 3), i * 3);
     geo.getAttribute("tone").array.fill(1, offset);
     geo.getAttribute("occlusion").array.fill(1, offset);
+    geo.getAttribute("uv")?.array.fill(0.5, offset * 2);
   }
   function pose(dst: Float32Array, f: Snapshot) {
     for (let i = 0, k = 0, j = offset * 3; i < count; i++, k += 3, j += 3) {

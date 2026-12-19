@@ -1,6 +1,8 @@
 import * as T from "three";
 import { unpack } from "../physics/model.ts";
 import venousURL from "./assets/venous.bin.gz?url&inline";
+import colorURL from "./assets/skin.webp?url&inline";
+import normalURL from "./assets/dermis.webp?url&inline";
 import vertexShader from "./light.vert.glsl?raw";
 import fragment from "./light.frag.glsl?raw";
 import anatomy from "./anatomy.glsl?raw";
@@ -11,6 +13,13 @@ const fragmentShader = fragment.replace(
   "#include <surface_effects>",
   stains + "\n" + leather + "\n" + eyes + "\n" + anatomy,
 );
+async function load(url: string) {
+  const tex = await new T.TextureLoader().loadAsync(url);
+  tex.flipY = false;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function microstructure() {
   const width = 96;
   const data = new Uint8Array(width ** 3);
@@ -36,7 +45,11 @@ function microstructure() {
 }
 
 export async function materials() {
-  const signal = await unpack(venousURL);
+  const [skinMap, normalMap, signal] = await Promise.all([
+    load(colorURL),
+    load(normalURL),
+    unpack(venousURL),
+  ]);
   if (signal.byteLength !== 800 * 448 * 2) throw Error("Unknown vascular map dimensions");
   const venousMap = new T.DataTexture(new Uint8Array(signal), 800, 448, T.RGFormat);
   venousMap.minFilter = venousMap.magFilter = T.LinearFilter;
@@ -48,7 +61,8 @@ export async function materials() {
     cutaway: { value: new T.Vector2() },
     selectedPart: { value: -1 },
     showMotion: { value: 0 },
-
+    skinMap: { value: skinMap },
+    normalMap: { value: normalMap },
     lattice: { value: microstructure() },
     venousMap: { value: venousMap },
     filmTrails: { value: null as T.DataTexture | null },

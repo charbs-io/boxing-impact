@@ -15,7 +15,7 @@ const { output } = await build({
     target: "es2022",
     modulePreload: false,
     assetsInlineLimit: 16 * 1024 * 1024,
-    chunkSizeWarningLimit: 12000,
+    chunkSizeWarningLimit: 18000,
   },
 });
 assert.equal(output.length, 3, output.map((file) => file.fileName).join(", "));
@@ -27,6 +27,7 @@ const dependencies = ["three", "@fontsource-variable/inter", "@fontsource/barlow
 const notices = await Promise.all([
   read("LICENSE"),
   read("NOTICE.md"),
+  read("licenses/Multiface.txt"),
   ...dependencies.map(
     async (name) => name + "\n" + (await read("node_modules/" + name + "/LICENSE")),
   ),

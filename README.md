@@ -1,6 +1,10 @@
 # Boxing Impact
 
+[Try the live demo](https://impact.demos.charbs.io/)
+
 Step through a boxing punch in 3D and see how skin, muscle and bone move. The animation shows simulated blood and injuries. It cannot predict or diagnose injury.
+
+**Noncommercial use only for the bundled facial capture.** The [MIT licence](LICENSE) covers the code. The app and offline build include [Multiface](https://github.com/facebookresearch/multiface) data under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Switching off captured expressions leaves the data in the build. See [asset credits and terms](NOTICE.md).
 
 ## Run locally
 
@@ -18,5 +22,3 @@ Open the local URL printed by Vite. Press **Space** to throw a punch, **← / �
 - `npm test` also builds and tests the offline page. Run `npx playwright install chromium` first if Chrome is unavailable.
 
 GPT-6.3 Astra was used during development.
-
-[MIT licence](LICENSE) · [Asset credits and terms](NOTICE.md)

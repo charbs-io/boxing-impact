@@ -7,14 +7,20 @@ import { shoulders } from "./body.ts";
 import type { Lock } from "./guides.ts";
 import { Track, type Packet } from "./track.ts";
 import { emitters, releaseTimes } from "./spray.ts";
-export type Resources = { face: Face; volume: Volume; torso: ArrayBuffer; locks: Lock[] };
+export type Resources = {
+  face: Face;
+  volume: Volume;
+  torso: ArrayBuffer;
+  locks: Lock[];
+  expressions: ArrayBuffer;
+};
 export type Forecast = {
   packet: Packet;
   base: History;
   blood: boolean;
   water: boolean;
   later: boolean;
-  expressive: boolean;
+  captured: boolean;
 };
 
 export function flightPacket(tr: Track): Packet {
@@ -40,13 +46,13 @@ export function flightPacket(tr: Track): Packet {
   };
 }
 
-export function planner({ face, volume, torso, locks }: Resources) {
-  const act = performer(face);
+export function planner({ face, volume, torso, locks, expressions }: Resources) {
+  const act = performer(face, expressions);
   const { surface, sculpt } = characterSurface(face, volume, shoulders(torso));
   const marks = Array.from({ length: 10 }, () => new Vector4());
   const injuries = damage(face, marks);
   const preview = emitters(surface, volume, locks);
-  return ({ packet, base, blood, water, later, expressive }: Forecast) => {
+  return ({ packet, base, blood, water, later, captured }: Forecast) => {
     const track = new Track(packet);
     preview.prepare(
       track,
@@ -54,13 +60,13 @@ export function planner({ face, volume, torso, locks }: Resources) {
       blood,
       water,
       (t) => {
-        const f = act(track.at(t), track, t, expressive);
+        const f = act(track.at(t), track, t, captured);
         injuries.pose(f, track, t, base, blood, later);
         sculpt.pose(f, neckFrame(f), blood ? injuries.apply : undefined);
       },
       undefined,
       later,
-      expressive,
+      captured,
     );
     return preview.capture();
   };

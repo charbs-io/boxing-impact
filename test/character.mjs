@@ -14,7 +14,8 @@ function read(name) {
 }
 export function character({ regrow = false } = {}) {
   const face = readFace(read("face")),
-    act = performer(face),
+    expressions = read("expressions"),
+    act = performer(face, expressions),
     vol = readVolume(read("volume")),
     torsoData = read("shoulders"),
     torso = shoulders(torsoData);
@@ -27,5 +28,19 @@ export function character({ regrow = false } = {}) {
       )
     : readGuides(read("locks"));
   const rig = bindings(surface, locks);
-  return { face, vol, act, torso, torsoData, sculpt, geo, surface, moving, fixed, locks, rig };
+  return {
+    face,
+    vol,
+    expressions,
+    act,
+    torso,
+    torsoData,
+    sculpt,
+    geo,
+    surface,
+    moving,
+    fixed,
+    locks,
+    rig,
+  };
 }

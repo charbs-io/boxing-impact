@@ -21,7 +21,7 @@ uniform sampler2D scatterMap;
 uniform vec2 drawingSize;
 #endif
 #endif
-uniform sampler2D keyDepth;
+uniform sampler2D keyDepth, skinMap, normalMap;
 
 float sat(float t) {
   return clamp(t, 0., 1.);
@@ -77,6 +77,13 @@ vec3 bump(vec3 n, float h) {
   vec3 grad = du * dFdx(h) + dv * dFdy(h);
   return normalize(n - sign(det) * grad / max(abs(det), .0001));
 }
+vec3 tangentNormal(vec3 n, vec2 uv, vec2 normal) {
+  vec3 d1 = cross(dFdy(P), n), d2 = cross(n, dFdx(P));
+  vec2 a = dFdx(uv), b = dFdy(uv);
+  vec3 T = d1 * a.x + d2 * b.x, B = d1 * a.y + d2 * b.y;
+  return normalize(n + normal.x * T * inversesqrt(max(1.e-12, dot(T, T))) +
+                   normal.y * B * inversesqrt(max(1.e-12, dot(B, B))));
+}
 vec3 film(vec3 c) {
   c = max(c, vec3(0.));
   return (c * (1.66 * c + .075)) / (c * (1.58 * c + .61) + .125);
@@ -123,6 +130,10 @@ void main() {
   float x = Q.x, a = abs(x), y = Q.y, z = Q.z;
   float face = smoothstep(-15., 8., z);
   float side = smoothstep(58., 72., a);
+  float scan = smoothstep(-124., -97., y + .205 * (z + 77.)) * (1. - smoothstep(69., 104., y)) *
+               smoothstep(-117., -86., z);
+  scan *= 1. - smoothstep(.46, .50, abs(atlas.x - .5));
+  scan *= 1. - smoothstep(.46, .5, abs(atlas.y - .5));
   float lips = (1. - smoothstep(23., 29., a)) * smoothstep(7., 18., z + .018 * a * a);
   float ring = smoothstep(-89., -83., y) * (1. - smoothstep(-64., -60., y)) * lips;
   float oral = (1. - smoothstep(17., 24., z + .016 * a * a)) * lips * ridge(y + 73., 10.);
@@ -149,14 +160,14 @@ void main() {
   float soft = .62 * noise(Q * .096) + .38 * cloud;
   float freckle = .57 * noise(grainFrame * .45 + .29 * cloud) + .43 * noise(.82 * Q.zxy);
   float fine = noise(grainFrame * 3.43 + .51 * freckle);
-  float mottling = noise(grainFrame * .065 + .25 * soft) - .5;
-  vec3 raw = vec3(.735, .525, .427) + vec3(.072, .080, .065) * mottling;
-  raw += vec3(.018, -.017, -.023) * (nose + .7 * cheek + .6 * ear);
-  raw += vec3(.026, .033, .032) * (freckle - .5);
+  vec3 raw = texture2D(skinMap, atlas).rgb;
+
   vec2 reg = vec2((a - 20.4) / 4.3, (y + .4) / 3.75);
   float lacrimal = gauss(reg) * face;
   float bridge = gauss(vec2(x / 9.19, (y - 8.8) / 7.33)) * face;
   raw = mix(raw, vec3(.733, .532, .439), sat(lacrimal * 2.6 + .34 * lid + 1.49 * bridge));
+  raw = mix(vec3(.73, .526, .435), raw, scan);
+
   float arch = gauss(vec2((a - 27.) / 23., (y - 7.2 - .163 * (a - 20.)) / 6.15)) * face;
   float browTint = sat(.48 * arch + .54 * density.z);
   raw = mix(raw, vec3(.682, .49, .37), browTint);
@@ -179,7 +190,7 @@ void main() {
       smoothstep(.69, .91, noise(grainFrame * 1.02 + .7 * soft)) * smoothstep(.59, .78, freckle);
   base *= mix(vec3(1.), vec3(.59, .41, .362), sat(.74 * speck + .54 * spot));
   base *= 1. - ear * (.45 * bowl + .46 * opening);
-  float vermilion = ring * ridge(y + 73. + .006 * a * a, 7.2) * (.77 + .19 * freckle);
+  float vermilion = ring * smoothstep(.19, .354, raw.r - raw.g);
   float lipZone = gauss(vec2(a / 22., (y + 73.) / 8.8)) * lips;
   float lip = sat(.42 * lipZone + .72 * vermilion + .6 * oral);
   float mouthLine = -72.86 - .51 * cos(.31 * x + .14) + .013 * x - .058 * max(0., a - 12.);
@@ -263,8 +274,11 @@ void main() {
   float foldEar = ear * (.72 * helix - 1.5 * crus + 1.09 * notch);
   crease += foldEar;
   base *= 1. - .19 * foldEar;
+  vec2 detail = (texture2D(normalMap, atlas).rg - vec2(.498, .498)) * 2.;
+
   vec4 hurt = softTissue(Q, soft, freckle, fine) * (1. - clay);
   float taut = hurt.x;
+  n = tangentNormal(n, atlas, detail * scan * (.91 - .39 * lid - .19 * side) * (1. - .68 * taut));
   float pore = ridge(noise(Q * 2.04 + freckle * .43) - .83, .098);
 
   vec2 compressed = smoothstep(vec2(.041), vec2(.27), -change);
@@ -296,11 +310,6 @@ void main() {
   float fineFold = (tissue * compressed.y + verticalFold * compressed.x) * face * (1. - .77 * lid);
   crease *= (1. + rush * .59 - .49 * stretch) * (1. - .74 * taut);
   fineFold *= 1. - .8 * taut;
-  float skinGrain = noise(grainFrame * 1.76 + .29 * freckle);
-  float pits = smoothstep(.68, .89, skinGrain) * smoothstep(.22, .76, cloud);
-  float relief = (.91 - .39 * lid - .19 * side) * (1. - .57 * stretch);
-  micro += relief * (.072 * (skinGrain - .5) - .083 * pits + .021 * (fine - .5));
-  base *= 1. - .13 * pits * relief * (1. - taut);
   micro *= 1. - .62 * taut;
   crease += (.51 + .43 * lip) * fineFold;
   base *= 1. + vec3(.013, -.022, -.027) * rush;
