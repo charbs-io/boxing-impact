@@ -1,0 +1,584 @@
+#headPath {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#headPath svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px #030609d1);
+  stroke: #84e3ff;
+  stroke-width: 2;
+  fill: none;
+}
+#headPath circle {
+  fill: #101e29;
+}
+#headPath circle:last-child {
+  fill: #84e3ff;
+}
+#reviewHit,
+#breakdown {
+  position: absolute;
+  right: var(--gutter);
+  border-radius: 18px;
+  background: linear-gradient(125deg, #19212cea, #0b1018ef);
+  border: 1px solid #edf5ff29;
+  box-shadow: 0 11px 32px #0003;
+  backdrop-filter: blur(18px);
+  font-variant-numeric: tabular-nums;
+}
+#reviewHit {
+  top: 26%;
+  padding: 14px 18px;
+  height: auto;
+}
+#reviewHit span {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+#reviewHit strong {
+  color: #e9eff7;
+  font-size: 12px;
+  font-weight: 520;
+}
+#reviewHit small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ff946c;
+  font-size: 14px;
+  font-weight: 600;
+}
+#reviewHit small svg {
+  width: 14px;
+  height: 14px;
+}
+#reviewHit:hover {
+  background: #1b222ee8;
+  border-color: #ff976499;
+}
+#breakdown:has(#skinCompare:not([hidden])) #chartNote {
+  display: none;
+}
+#breakdown {
+  --load: #ffac58;
+  --rotation: #84e3ff;
+  width: clamp(268px, 23vw, 324px);
+  padding: 15px 17px 14px;
+  top: clamp(calc(var(--gap) + 57px), 50% - 266px, 30%);
+  max-height: calc(100% - 2 * var(--gap) - 192px);
+  overflow: auto;
+  z-index: 1;
+}
+#breakdown .layer-heading strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+.recording {
+  margin: 14px 1px 16px;
+}
+.trace-keys,
+.chart-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #dbe2ea;
+  font-size: 11.5px;
+}
+.trace-keys span {
+  gap: 6px;
+}
+.trace-keys b {
+  color: var(--load);
+  font-weight: 570;
+}
+.trace-keys span + span b {
+  color: var(--rotation);
+}
+.trace-keys span::before {
+  content: "";
+  width: 13px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--load);
+}
+.trace-keys span + span::before {
+  background: var(--rotation);
+}
+.chart {
+  position: relative;
+  margin-top: 12px;
+}
+.chart svg {
+  width: 100%;
+  height: 72px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.chart .grid {
+  stroke: #d3edff21;
+  stroke-width: 1;
+}
+#loadArea {
+  fill: #ff8d2e2c;
+}
+#loadTrace {
+  stroke: var(--load);
+}
+#turnTrace {
+  stroke: var(--rotation);
+}
+#timeCursor {
+  stroke: #fffe;
+  stroke-width: 1.5;
+}
+#chartTime {
+  position: absolute;
+  inset: -3px -7px;
+  margin: 0;
+  padding: 0;
+  width: calc(100% + 14px);
+  height: calc(100% + 6px);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.chart:focus-within {
+  outline: 1px solid #ffffff75;
+  outline-offset: 4px;
+}
+.chart-axis {
+  position: relative;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #b2bfcc;
+}
+.chart-axis span:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#moments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#moments button {
+  transition: none;
+  height: 54px;
+  gap: 6px;
+  padding: 6px 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 12px;
+  font-weight: 550;
+  background: #e9f4ff08;
+  color: #e4e9f0;
+  font-variant-numeric: tabular-nums;
+}
+#moments small {
+  font-size: 11.5px;
+  font-weight: 480;
+  color: #b0bdca;
+}
+#moments button:hover {
+  background: #e9f4ff13;
+}
+#moments button[aria-pressed="true"],
+#review[aria-expanded="true"],
+#studyMap[aria-pressed="true"] {
+  color: #ff986f;
+  border-color: #ff966d80;
+  background: #ff6c3614;
+}
+#moments button[aria-pressed="true"] small {
+  color: #ffd8c9;
+}
+#momentNote {
+  min-height: 4.35em;
+  margin: 14px 1px 0;
+  color: #dfe5ed;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.study-tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 13px;
+}
+.study-tools button {
+  flex: 1;
+  height: 35px;
+  font-size: 12px;
+  padding: 0 8px;
+  background: #ffffff0c;
+}
+.study-tools svg {
+  width: 16px;
+  height: 16px;
+}
+#chartNote {
+  margin: 11px 0 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #a5b2c2;
+}
+
+#app:not(.detail):not(:has(#anatomy.showing)) #contact,
+#app.reviewing #contact,
+#app:is(.detail, :has(#anatomy.showing)):not(.reviewing) #review,
+#app:has(#anatomy.showing) #reviewHit,
+#skinCompare[hidden],
+#app.reviewing #cameraHelp,
+#app:is(.clean, .touring) :is(#breakdown, #reviewHit),
+#app:is(.clean, .detail, .reacting, .comparing) #reviewHit,
+#app.clean #headPath,
+#exam:not([hidden]) ~ #reviewHit,
+#layers:not([hidden]) ~ #reviewHit {
+  display: none;
+}
+
+@media (min-width: 881px) and (min-height: 526px) {
+  #app.reviewing[data-hand="left"] #breakdown,
+  #app.examining[data-hand="left"] #exam {
+    left: var(--gutter);
+    right: auto;
+  }
+  #app:is(.reviewing, .examining)[data-hand="left"] aside {
+    left: auto;
+    right: var(--gutter);
+  }
+  #app:is(.reviewing, .examining)[data-hand="left"] #types {
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-width: 1060px), (max-height: 735px) {
+  #exam {
+    width: 245px;
+  }
+  #breakdown {
+    width: 245px;
+    padding: 11px 12px;
+    top: calc(var(--gap) + 52px);
+  }
+  .recording {
+    margin: 8px 0 11px;
+  }
+  .chart svg {
+    height: 49px;
+  }
+  #moments button {
+    height: 44px;
+    gap: 4px;
+  }
+  #momentNote {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .study-tools {
+    margin-top: 9px;
+  }
+}
+@media (min-height: 526px) and (max-height: 690px) {
+  #breakdown {
+    max-height: calc(100% - 2 * var(--gap) - 157px);
+  }
+  #breakdown:has(#skinCompare:not([hidden])) .recording {
+    display: none;
+  }
+}
+@media (min-height: 526px) and (max-height: 600px) {
+  #breakdown .recording {
+    margin: 6px 0 8px;
+  }
+  #breakdown .chart-axis,
+  #breakdown #chartNote {
+    display: none;
+  }
+  #breakdown .chart svg {
+    height: 36px;
+  }
+}
+@media (min-height: 526px) and ((max-width: 880px) or (max-aspect-ratio: 11/10)) {
+  #app:is(.reviewing, .examining) aside,
+  #app:is(.reviewing, .examining) #compare {
+    display: none;
+  }
+  #app.examining #exam {
+    width: min(480px, 100vw - 2 * var(--gutter));
+    left: 50%;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: calc(var(--gap) + 112px);
+    max-height: clamp(98px, calc(52dvh - 238px), 270px);
+    padding-top: 0;
+  }
+  #exam .layer-heading {
+    position: sticky;
+    top: 0;
+    background: #151b24;
+    padding: 4px 0;
+  }
+  #examSummary {
+    margin: 0;
+  }
+  #findings {
+    margin-top: 4px;
+  }
+  #breakdown:not([hidden]) {
+    display: contents;
+  }
+  #breakdown .layer-heading,
+  #breakdown .study-tools,
+  #breakdown #skinCompare,
+  #moments,
+  #momentNote {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 100vw - 2 * var(--gutter));
+    margin: 0;
+    background: #0b1018db;
+    border: 1px solid #ffffff26;
+    border-radius: 13px;
+  }
+  #breakdown .layer-heading {
+    top: calc(var(--gap) + 48px);
+    height: 40px;
+    padding: 0 8px 0 12px;
+  }
+  #breakdown .layer-heading strong {
+    font-size: 12px;
+  }
+  #breakdown .study-tools {
+    top: calc(var(--gap) + 52px);
+    margin-left: 40px;
+    width: 149px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+  }
+  .study-tools button {
+    font-size: 11px;
+    padding: 0 6px;
+    height: 32px;
+    gap: 3px;
+  }
+  .recording,
+  #chartNote {
+    display: none;
+  }
+  #moments {
+    bottom: calc(var(--gap) + 126px);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 4px;
+  }
+  #moments button {
+    padding: 5px 1px;
+    align-items: center;
+    font-size: 11px;
+    border-radius: 9px;
+  }
+  #moments small {
+    font-size: 10.5px;
+  }
+  #momentNote {
+    bottom: calc(var(--gap) + 186px);
+    min-height: 0;
+    padding: 8px 11px;
+    font-size: 12px;
+    text-align: center;
+  }
+  #breakdown #skinCompare {
+    top: calc(var(--gap) + 94px);
+  }
+  #reviewHit {
+    top: calc(var(--gap) + 98px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    padding: 8px 11px;
+  }
+  #reviewHit span {
+    flex-direction: row;
+    align-items: center;
+  }
+  #reviewHit strong,
+  #reviewHit small {
+    font-size: 11px;
+  }
+}
+@media (min-height: 790px) and (max-aspect-ratio: 7/10) {
+  #breakdown:not(:has(#skinCompare:not([hidden]))) .recording {
+    display: block;
+    position: absolute;
+    top: calc(var(--gap) + 94px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 100vw - 2 * var(--gutter));
+    border-radius: 12px;
+    margin: 0;
+    padding: 7px 16px;
+    background: #0b1018da;
+    border: 1px solid #ffffff26;
+  }
+  .chart {
+    margin-top: 4px;
+  }
+  .chart svg {
+    height: 38px;
+  }
+  .chart-axis {
+    display: none;
+  }
+}
+@media (max-width: 400px) and (min-height: 526px) {
+  #breakdown .study-tools {
+    width: 124px;
+    margin-left: 46px;
+  }
+  .study-tools i {
+    display: none;
+  }
+}
+@media (max-width: 880px) and (min-height: 526px) and (max-height: 710px) {
+  #moments {
+    bottom: calc(var(--gap) + 105px);
+  }
+  #momentNote {
+    bottom: calc(var(--gap) + 164px);
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 525px) {
+  #app:is(.reviewing, .examining) aside,
+  .recording,
+  #chartNote {
+    display: none;
+  }
+  #breakdown,
+  #exam {
+    width: min(210px, 31.5vw);
+    padding: 8px;
+    top: calc(var(--gap) + 42px);
+    max-height: calc(100dvh - var(--gap) - 144px);
+    border-radius: 13px;
+  }
+  #app[data-hand="left"] :is(#breakdown, #exam) {
+    left: var(--gutter);
+    right: auto;
+  }
+  #breakdown .layer-heading strong {
+    font-size: 12px;
+  }
+  #moments {
+    gap: 3px;
+  }
+  #moments button {
+    height: 38px;
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+  #momentNote {
+    font-size: 11px;
+    min-height: 0;
+    line-height: 1.3;
+    margin-top: 7px;
+  }
+  .study-tools i,
+  #reviewHit strong {
+    display: none;
+  }
+  #reviewHit {
+    padding: 9px;
+    right: 10px;
+    top: calc(var(--gap) + 47px);
+  }
+  #reviewHit small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 440px) and (min-width: 536px) {
+  #breakdown {
+    padding-bottom: 4px;
+  }
+  #breakdown .layer-heading strong {
+    font-size: 11px;
+  }
+  #breakdown .study-tools {
+    position: absolute;
+    top: 5px;
+    right: 34px;
+    margin: 0;
+  }
+  #studyReplay,
+  #breakdown:has(#skinCompare:not([hidden])) #momentNote {
+    display: none;
+  }
+  #studyMap {
+    font-size: 0;
+    height: 28px;
+    width: 28px;
+    padding: 0;
+    gap: 0;
+  }
+  #studyMap i {
+    display: grid;
+  }
+  #moments button {
+    height: 33px;
+    gap: 2px;
+    font-size: 10.5px;
+  }
+  #moments small {
+    font-size: 10px;
+  }
+  #momentNote {
+    font-size: 10.5px;
+    margin-top: 4px;
+    line-height: 1.26;
+  }
+  #breakdown #skinCompare {
+    margin: 6px 0 0;
+  }
+}
+@media (max-height: 525px) and (max-width: 535px) {
+  #app #exam {
+    width: auto;
+    inset: auto var(--gutter) calc(var(--gap) + 81px);
+    max-height: 98px;
+  }
+  #app #breakdown {
+    width: auto;
+    right: var(--gutter);
+    left: var(--gutter);
+    bottom: calc(var(--gap) + 81px);
+    top: auto;
+    padding: 3px;
+  }
+  #moments {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #moments button {
+    align-items: center;
+    padding: 0;
+  }
+  #breakdown .layer-heading,
+  #momentNote,
+  #breakdown .study-tools {
+    display: none;
+  }
+  #breakdown #skinCompare {
+    margin: 3px 0 0;
+    height: 33px;
+  }
+}

@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Boxing Impact</title>
+    <meta name="theme-color" content="#131417" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="app">
+      <canvas
+        id="sculpt"
+        aria-label="An interactive 3D boxer. Drag to orbit, scroll to zoom, right-drag to pan. Select exposed anatomy to follow a structure."
+      ></canvas>
+      <div id="status" role="status">Preparing the arena…</div>
+      <header>
+        <h1>
+          <svg viewBox="0 0 34 26" aria-hidden="true">
+            <path d="M0 26 11 0h6L6 26zm9 0L20 0h6L15 26zm9 0L29 0h5L24 26z" /></svg
+          >BOXING
+        </h1>
+        <span class="subtitle">Impact</span>
+        <span id="demoTime" aria-hidden="true"></span>
+        <button
+          id="fresh"
+          aria-label="Reset damage and hit count"
+          title="Fresh face and reset hit count (N)"
+        >
+          <i data-icon="reset"></i><span id="hits">0 hits</span>
+        </button>
+        <nav>
+          <div class="pick">
+            <button
+              id="anatomy"
+              title="Anatomy layers (B)"
+              aria-controls="layers"
+              aria-label="Anatomy layers"
+              aria-expanded="false"
+            >
+              <i data-icon="layers"></i><span>Anatomy</span><i data-icon="down"></i>
+            </button>
+          </div>
+          <button id="demo" title="Watch the guided demo (O)" aria-label="Guided demo">
+            <i data-icon="film"></i><span>Demo</span>
+          </button>
+          <button
+            id="examToggle"
+            title="Injury guide: name the injuries (D)"
+            aria-label="Injury guide"
+            aria-pressed="false"
+          >
+            <i data-icon="pulse"></i><span>Exam</span>
+          </button>
+          <div class="pick">
+            <button id="look" aria-haspopup="menu" title="Lighting and material (V)">
+              <i data-icon="sun"></i><span>Arena</span><i data-icon="down"></i>
+            </button>
+            <div class="menu" role="menu" id="looks"></div>
+          </div>
+          <div class="pick">
+            <button id="glove" aria-haspopup="menu" title="Glove visibility (G)">
+              <i data-icon="eye"></i><span>Glove</span><i data-icon="down"></i>
+            </button>
+            <div class="menu" role="menu" id="visibility"></div>
+          </div>
+          <div class="pick">
+            <button id="camera" aria-haspopup="menu" title="Camera views">
+              <i data-icon="cube"></i><span>View</span><i data-icon="down"></i>
+            </button>
+            <div class="menu" id="views" role="menu"></div>
+          </div>
+          <button
+            id="sound"
+            class="circle"
+            title="Sound (M)"
+            aria-label="Sound"
+            aria-pressed="false"
+          >
+            <i data-icon="muted"></i>
+          </button>
+          <button
+            id="stable"
+            class="circle"
+            title="Stabilize head (T)"
+            aria-label="Stabilize head"
+            aria-pressed="false"
+          >
+            <i data-icon="focus"></i>
+          </button>
+          <button id="reset" class="circle" title="Reset camera (R)" aria-label="Reset camera">
+            <i data-icon="reset"></i>
+          </button>
+          <button id="full" class="circle" title="Fullscreen (F)" aria-label="Fullscreen">
+            <i data-icon="expand"></i>
+          </button>
+          <button
+            id="help"
+            class="circle"
+            title="Effects, controls and credits (?)"
+            aria-label="Effects, controls and credits"
+          >
+            <i data-icon="settings"></i>
+          </button>
+        </nav>
+      </header>
+      <section id="layers" aria-label="Anatomy layers" hidden>
+        <div class="layer-heading">
+          <div class="label">Anatomy</div>
+          <button
+            class="plain"
+            id="dismissLayers"
+            aria-label="Close anatomy controls"
+            title="Close controls"
+          >
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="segment" id="depth" role="group" aria-label="Visible surface">
+          <button data-depth="0" aria-pressed="true">Skin</button>
+          <button data-depth="1" aria-pressed="false">Tissue</button>
+          <button data-depth="2" aria-pressed="false">Muscles</button>
+          <button data-depth="5" aria-pressed="false">Deep fat</button>
+          <button data-depth="4" aria-pressed="false">Vessels</button>
+          <button data-depth="3" aria-pressed="false">Skull</button>
+        </div>
+        <div class="segment" id="section" role="group" aria-label="Area to expose in front view">
+          <button data-half="0" title="Expose the whole head" aria-pressed="false">
+            <i data-icon="whole"></i>Full
+          </button>
+          <button
+            data-half="-1"
+            title="Screen left in front view, the boxer's right"
+            aria-pressed="false"
+          >
+            <i data-icon="leftHalf"></i>Left half
+          </button>
+          <button
+            data-half="1"
+            title="Screen right in front view, the boxer's left"
+            aria-pressed="true"
+          >
+            <i data-icon="rightHalf"></i>Right half
+          </button>
+        </div>
+        <div id="studyControls" hidden>
+          <div class="layer-heading">
+            <label class="label" for="boneStudy">Fracture study</label>
+            <button type="button" id="inspectPattern" title="Show example in close-up">
+              <i data-icon="focus"></i>Focus
+            </button>
+          </div>
+          <div class="structure-list">
+            <select id="boneStudy" aria-describedby="studyStatus"></select>
+            <i data-icon="down"></i>
+          </div>
+          <p id="studyStatus"></p>
+        </div>
+        <div id="vesselTools" hidden>
+          <div class="segment" id="networks" role="group" aria-label="Vessels to show">
+            <button data-network="0" aria-pressed="true">Both</button>
+            <button data-network="1" aria-pressed="false"><i></i>Veins</button>
+            <button data-network="2" aria-pressed="false"><i></i>Arteries</button>
+          </div>
+          <div class="guard-line">
+            <label><input type="checkbox" id="vascularContext" />Show muscle layer</label>
+          </div>
+        </div>
+        <label class="structure-list" id="pickerLine" hidden>
+          <select id="findPart" aria-label="Isolate a structure"></select>
+          <i data-icon="down"></i>
+        </label>
+        <div class="guard-line">
+          <label><input id="upperGuard" type="checkbox" checked />Upper mouthguard</label>
+          <button
+            class="plain"
+            id="atlasNotes"
+            aria-label="Anatomy sources and limitations"
+            title="Anatomy sources and limitations"
+          >
+            <i data-icon="info"></i>
+          </button>
+        </div>
+        <div class="guard-line movement">
+          <label title="Distance from the resting pose, relative to the skull"
+            ><input id="motionMap" type="checkbox" />Motion map</label
+          >
+          <span id="legend" title="Surface displacement relative to the skull">0<i></i>12+ mm</span>
+        </div>
+        <p id="probeHint">Select a structure to follow its motion.</p>
+      </section>
+      <section id="profile" hidden aria-label="Selected anatomical structure">
+        <div class="layer-heading">
+          <div class="label" id="structureType"></div>
+          <button id="deselect" aria-label="Remove selection" class="plain">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <strong id="structureName"></strong>
+        <details id="direction">
+          <summary class="motion" title="Show directions relative to the boxer">
+            <small>Shift relative to skull</small
+            ><output id="displacement" aria-live="off"></output>
+          </summary>
+          <dl
+            class="axes"
+            aria-label="Displacement along the boxer's axes in millimetres"
+            aria-live="off"
+          >
+            <div>
+              <dt>Lateral</dt>
+              <dd>0.0 mm</dd>
+            </div>
+            <div>
+              <dt>Vertical</dt>
+              <dd>0.0 mm</dd>
+            </div>
+            <div>
+              <dt>Depth</dt>
+              <dd>0.0 mm</dd>
+            </div>
+          </dl>
+        </details>
+        <button id="isolate" aria-pressed="false">Isolate on skull</button>
+      </section>
+      <div id="pin" hidden aria-hidden="true">
+        <svg width="100%" height="100%">
+          <line id="shiftLine" />
+          <circle id="restPoint" r="3.2" />
+          <circle id="selectedPoint" r="4.5" />
+        </svg>
+      </div>
+      <section id="exam" hidden aria-label="Injury guide">
+        <div class="layer-heading">
+          <div class="label">Injury guide</div>
+          <button class="plain" id="closeExam" aria-label="Close exam" title="Close exam"></button>
+        </div>
+        <p id="examSummary"></p>
+        <ol id="findings"></ol>
+        <dl id="headMotion" hidden>
+          <div class="label">This punch in the simulation</div>
+          <div>
+            <dt>Peak glove load</dt>
+            <dd></dd>
+          </div>
+          <div>
+            <dt>Tissue shift at peak</dt>
+            <dd></dd>
+          </div>
+          <div>
+            <dt>Glove release</dt>
+            <dd></dd>
+          </div>
+          <div>
+            <dt>Most head rotation</dt>
+            <dd></dd>
+          </div>
+        </dl>
+        <p class="caveat">
+          Times start at first contact. These marks and measurements describe the animation. They
+          cannot predict injury or determine fitness to continue.
+        </p>
+      </section>
+      <div id="examPins" hidden aria-hidden="true"></div>
+      <button id="reviewHit" hidden title="Review this impact without adding a hit (K)">
+        <span
+          ><strong id="hitSummary"></strong><small>Review impact <i data-icon="arrow"></i></small
+        ></span>
+      </button>
+      <div id="headPath" hidden aria-hidden="true">
+        <svg width="100%" height="100%">
+          <path></path>
+          <circle r="4"></circle>
+          <circle r="3"></circle>
+        </svg>
+      </div>
+      <section id="breakdown" hidden aria-label="Impact breakdown">
+        <div class="layer-heading">
+          <strong>Impact breakdown</strong>
+          <button
+            class="plain"
+            id="closeReview"
+            aria-label="Close impact breakdown"
+            title="Close (K)"
+          >
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="recording">
+          <div class="trace-keys">
+            <span>Load <b id="loadValue"></b></span><span>Rotation <b id="turnValue"></b></span>
+          </div>
+          <div class="chart">
+            <svg viewBox="0 0 280 72" preserveAspectRatio="none" aria-hidden="true">
+              <path class="grid" d="M0 4H280M0 36H280M0 68H280M70 4V68M140 4V68M210 4V68"></path>
+              <path id="loadArea"></path>
+              <path id="loadTrace"></path>
+              <path id="turnTrace"></path>
+              <line id="timeCursor" y1="0" y2="72"></line>
+            </svg>
+            <input
+              type="range"
+              id="chartTime"
+              min="0"
+              max="140"
+              step="1"
+              value="0"
+              aria-label="First 140 milliseconds of impact"
+              aria-describedby="chartNote"
+            />
+          </div>
+          <div class="chart-axis" aria-hidden="true">
+            <span>0</span><span>70</span><span>140 ms</span>
+          </div>
+        </div>
+        <div id="moments" role="group" aria-label="Jump to a moment in this punch">
+          <button><span>Peak load</span><small></small></button>
+          <button><span>Release</span><small></small></button>
+          <button><span>Recoil</span><small></small></button>
+          <button><span>After</span><small></small></button>
+        </div>
+        <p id="momentNote"></p>
+        <div
+          id="skinCompare"
+          class="segment"
+          role="group"
+          aria-label="Compare marks on the same pose"
+          hidden
+        >
+          <button>Fresh</button><button>Now</button><button>Later</button>
+        </div>
+        <div class="study-tools">
+          <button id="studyReplay" title="Replay the same shot (P)">
+            <i data-icon="replay"></i>Replay
+          </button>
+          <button
+            id="studyMap"
+            aria-pressed="true"
+            title="Show glove load on the skin and trace head movement"
+          >
+            <i data-icon="focus"></i>Guides
+          </button>
+        </div>
+        <p id="chartNote">Each curve is scaled to its own peak in this animation.</p>
+      </section>
+      <div id="caption" role="status" hidden><strong></strong><span></span></div>
+      <button id="stopDemo" hidden>Stop demo</button>
+      <button id="reveal" class="circle" title="Show controls (H)" aria-label="Show controls">
+        <i data-icon="expand"></i>
+      </button>
+      <aside aria-label="Punch settings">
+        <div class="strike">
+          <div class="label">Punch type</div>
+          <div class="pick">
+            <button id="type" aria-haspopup="menu" title="Punch type">
+              <i></i><span></span><i data-icon="down"></i>
+            </button>
+            <div class="menu" role="menu" id="types"></div>
+          </div>
+          <div class="power">
+            <label for="strength">Strength <output id="percent" for="strength"></output></label>
+            <input
+              id="strength"
+              type="range"
+              min="10"
+              max="100"
+              step="5"
+              aria-label="Punch strength"
+            />
+          </div>
+          <div class="duration"><span>Contact</span><output id="duration"></output></div>
+        </div>
+        <div class="aim">
+          <div class="label">Target</div>
+          <div id="targets"></div>
+        </div>
+      </aside>
+      <div id="cameraHelp">
+        <span><i data-icon="orbit"></i>Drag to orbit</span
+        ><span><i data-icon="mouse"></i>Scroll to zoom</span
+        ><span><i data-icon="focus"></i>Double-click to focus</span>
+      </div>
+      <div
+        id="compare"
+        role="group"
+        aria-label="Compare facial expressions"
+        title="Switch expressions (E)"
+      >
+        <button id="basic" aria-pressed="false">Basic</button>
+        <button id="expressive" aria-pressed="true">Expressive</button>
+      </div>
+      <section class="deck" aria-label="Playback">
+        <div class="progress">
+          <span class="phase"><b></b><span id="phase">Approach</span></span>
+          <div class="scale">
+            <div class="ticks"></div>
+            <div class="rail"></div>
+            <div class="band" id="band"><i></i></div>
+            <div class="elapsed"></div>
+            <input
+              id="timeline"
+              type="range"
+              aria-label="Time relative to contact in milliseconds"
+              min="-80"
+              max="320"
+              value="-80"
+              step="1"
+            />
+          </div>
+          <output for="timeline" id="time">−80 ms</output>
+        </div>
+        <div class="transport">
+          <div class="tools">
+            <button id="side" title="Switch the glove's approach side (S)">
+              <i data-icon="switch"></i><span>Right</span>
+            </button>
+            <button
+              id="contact"
+              aria-label="Peak contact"
+              title="Jump to peak contact pressure (C)"
+            >
+              <i data-icon="contact"></i><span>Contact</span>
+            </button>
+            <button
+              id="review"
+              aria-label="Impact breakdown"
+              title="Impact breakdown (K)"
+              aria-controls="breakdown"
+              aria-expanded="false"
+            >
+              <i data-icon="chart"></i><span>Breakdown</span>
+            </button>
+            <button
+              id="again"
+              class="plain"
+              aria-label="Replay last punch"
+              title="Replay this punch (P)"
+            >
+              <i data-icon="replay"></i>
+            </button>
+          </div>
+          <div class="play">
+            <button
+              id="prev"
+              class="plain"
+              title="Back 1 millisecond (←)"
+              aria-label="Back one millisecond"
+            >
+              <i data-icon="prev"></i>
+            </button>
+            <button id="punch" title="Play or pause (Space)">
+              <i data-icon="play"></i><span>Punch</span>
+            </button>
+            <button
+              id="next"
+              class="plain"
+              title="Forward 1 millisecond (→)"
+              aria-label="Forward one millisecond"
+            >
+              <i data-icon="next"></i>
+            </button>
+          </div>
+          <div class="options">
+            <div class="batch">
+              <button
+                id="auto"
+                aria-label="Auto punches"
+                title="Auto punches (A)"
+                aria-pressed="false"
+              >
+                <i data-icon="auto"></i><span>Auto</span>
+              </button>
+              <div class="pick">
+                <button
+                  id="count"
+                  aria-expanded="false"
+                  aria-controls="sequence"
+                  title="Choose the number of automatic punches"
+                  aria-label="Combination length"
+                >
+                  ×5
+                </button>
+                <div id="sequence" aria-label="Automatic combination">
+                  <label for="roundSize">Punches in combination</label>
+                  <div class="stepper">
+                    <button id="less" aria-label="One fewer punch">−</button>
+                    <input
+                      type="number"
+                      value="5"
+                      id="roundSize"
+                      min="1"
+                      max="50"
+                      step="1"
+                      inputmode="numeric"
+                    />
+                    <button id="more" aria-label="One more punch">+</button>
+                  </div>
+                  <div id="lengths" class="segment" role="group" aria-label="Preset punch counts">
+                    <button data-count="3">3</button
+                    ><button data-count="5" aria-pressed="true">5</button
+                    ><button data-count="8">8</button> <button data-count="12">12</button
+                    ><button data-count="0" aria-label="Continuous until stopped">∞</button>
+                  </div>
+                  <div class="rhythm">Rhythm</div>
+                  <div id="rhythm" class="segment" role="group" aria-label="Combination rhythm">
+                    <button data-tempo="0" aria-pressed="false">Steady</button>
+                    <button data-tempo="1" aria-pressed="true">Pressure</button>
+                    <button data-tempo="2" aria-pressed="false">Flurry</button>
+                  </div>
+                  <button id="startBatch">Start combination</button>
+                </div>
+              </div>
+            </div>
+            <button id="loop" class="plain" aria-label="Loop" title="Loop (L)" aria-pressed="false">
+              <i data-icon="loop"></i>
+            </button>
+            <div class="pick">
+              <button id="speed" aria-haspopup="menu" title="Playback speed">
+                <i data-icon="speed"></i><span>0.05×</span><i data-icon="down"></i>
+              </button>
+              <div class="menu" role="menu" id="speeds"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <dialog id="panel" aria-labelledby="settingsTitle">
+        <form method="dialog">
+          <h2 id="settingsTitle">Settings</h2>
+          <button class="circle" aria-label="Close"><i data-icon="close"></i></button>
+        </form>
+        <div class="switches">
+          <label><input type="checkbox" id="guardSetting" checked />Upper mouthguard</label>
+          <label><input type="checkbox" id="expressions" checked />Extra facial expressions</label>
+          <label><input type="checkbox" id="damage" checked />Bruising, swelling and blood</label>
+          <label><input type="checkbox" id="later" />Preview later bruising and swelling</label>
+          <label><input type="checkbox" id="spray" checked />Sweat and saliva</label>
+          <label><input type="checkbox" id="lens" checked />Arena focus &amp; motion blur</label>
+          <label
+            ><input type="checkbox" id="adaptive" checked />Adapt resolution during playback</label
+          >
+          <small>Pause or step through a punch for full detail.</small>
+        </div>
+        <p>
+          Drag to orbit, scroll or pinch to zoom, and double-click a point to focus. Drag with two
+          fingers or the right mouse button to pan.
+        </p>
+        <p>
+          Breakdown shows the same punch through a translucent glove. Gold marks contact on the
+          skin. Blue follows a point on the head after the glove lifts. On larger screens, drag the
+          chart to scrub through the first 140 ms. Each curve is scaled to its own peak for this
+          punch. Choose After to compare the skin at the same pose. Later compresses time for
+          illustration.
+        </p>
+        <p>
+          Replay or loop an impact without adding another hit. Auto uses both gloves. Open the count
+          beside Auto to choose 1 to 50 punches or ∞ for continuous combinations. Steady, Pressure
+          and Flurry change the time between contacts. Playback speed controls how slowly you see
+          them. Space pauses the sequence. Press Stop to end it.
+        </p>
+        <dl>
+          <dt>Space</dt>
+          <dd>Punch or pause</dd>
+          <dt>← →</dt>
+          <dd>Step 1 ms · Shift for 10 ms</dd>
+          <dt>I / C</dt>
+          <dd>Inspect contact / peak pressure</dd>
+          <dt>K</dt>
+          <dd>Review contact, release, recoil and skin changes</dd>
+          <dt>B / U</dt>
+          <dd>Toggle anatomy / upper mouthguard</dd>
+          <dt>W</dt>
+          <dd>Hair &amp; sweat close-up</dd>
+          <dt>E</dt>
+          <dd>Toggle extra facial expressions</dd>
+          <dt>G / T</dt>
+          <dd>Glove / stabilize the head</dd>
+          <dt>1 – 5 / S</dt>
+          <dd>Target / approach side</dd>
+          <dt>P / L / A</dt>
+          <dd>Replay / loop / auto</dd>
+          <dt>V / M</dt>
+          <dd>Change look / sound</dd>
+          <dt>H / F / R</dt>
+          <dd>Hide controls / fullscreen / camera reset</dd>
+          <dt>N</dt>
+          <dd>Fresh face</dd>
+          <dt>D / O</dt>
+          <dd>Injury guide / guided demo</dd>
+        </dl>
+        <details id="references">
+          <summary>Anatomy and credits</summary>
+          <p>
+            Choose a layer, then select an exposed structure. Left and right refer to the boxer. The
+            motion map shows displacement relative to the skull in model millimetres.
+          </p>
+          <p>
+            This is an animation. Strength is relative, injuries are illustrative, and the later
+            view compresses time. The simulation cannot predict or diagnose injuries.
+          </p>
+          <p>
+            Head and shoulders adapted from Blender Studio and community contributors,
+            <a
+              href="https://www.blender.org/download/demo-files/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Human Base Meshes v1.4.1</a
+            >
+            (CC0).
+          </p>
+          <p>
+            Fitted anatomy adapted from
+            <a
+              href="https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >BodyParts3D</a
+            >, © The Database Center for Life Science, and
+            <a
+              href="https://doi.org/10.5281/zenodo.10170185"
+              target="_blank"
+              rel="noopener noreferrer"
+              >MARGO v0.5.0</a
+            >, © 2023 Demetrios Halazonetis. Meshes were combined, reshaped, simplified, shaded and
+            animated under
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CC BY 4.0</a
+            >.
+          </p>
+          <p>Rendered with Three.js. Fonts by the Inter and Barlow projects.</p>
+        </details>
+      </dialog>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
